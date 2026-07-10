@@ -1,0 +1,66 @@
+:root {
+    --bg-dark: #1C120C;
+    --earth-warm: #2E1A0C;
+    --clay-red: #8B4513;
+    --gold-accent: #D4AF37;
+    --blood-red: #8B0000;
+    --sand-light: #F4A460;
+    --text-light: #F5E6D3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+body, html { width: 100%; height: 100%; overflow: hidden; background-color: var(--bg-dark); font-family: 'Segoe UI', Tahoma, sans-serif; color: var(--text-light); }
+#game-container { position: relative; width: 100%; height: 100%; }
+canvas { display: block; width: 100%; height: 100%; }
+
+/* UI Overlays */
+.overlay-screen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(28, 18, 12, 0.85); display: flex; justify-content: center; align-items: center; z-index: 100; }
+.menu-content { background: var(--earth-warm); border: 4px solid var(--gold-accent); border-radius: 8px; padding: 30px; max-width: 600px; width: 90%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
+.game-title { font-size: 2.5rem; color: var(--gold-accent); letter-spacing: 3px; margin-bottom: 5px; text-shadow: 2px 2px #000; }
+.game-subtitle { font-style: italic; color: var(--sand-light); margin-bottom: 30px; }
+
+.kingdom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+@media (max-width: 480px) { .kingdom-grid { grid-template-columns: 1fr; } }
+.kingdom-card { background: rgba(0,0,0,0.3); border: 2px solid #5C3A21; padding: 15px; border-radius: 4px; cursor: pointer; transition: all 0.2s ease; }
+.kingdom-card:hover, .kingdom-card.selected { border-color: var(--gold-accent); background: rgba(212, 175, 55, 0.1); }
+.kingdom-card h3 { color: var(--gold-accent); margin-bottom: 5px; }
+.kingdom-card .bonus { font-size: 0.85rem; color: #C1A88B; }
+
+.kemet-button { background: var(--clay-red); color: var(--text-light); border: 2px solid var(--gold-accent); padding: 12px 30px; font-size: 1rem; font-weight: bold; cursor: pointer; border-radius: 4px; transition: background 0.2s; }
+.kemet-button:hover { background: #A0522D; }
+
+#ui-top-bar { position: absolute; top: 0; left: 0; width: 100%; background: rgba(46, 26, 12, 0.9); border-bottom: 3px solid var(--gold-accent); display: flex; justify-content: space-around; align-items: center; padding: 10px; z-index: 10; }
+.resource-display { display: flex; align-items: center; font-weight: bold; gap: 5px; }
+
+/* Combat Log */
+#ui-event-log { position: absolute; top: 70px; right: 20px; background: rgba(28, 18, 12, 0.7); border-left: 3px solid var(--gold-accent); padding: 10px; width: 250px; max-height: 150px; overflow-y: auto; font-size: 0.85rem; border-radius: 4px; z-index: 10; pointer-events: none; }
+#log-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+#log-list li { padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.log-combat { color: #FF6347; }
+.log-system { color: #87CEFA; }
+
+/* Context Panels */
+#ui-actions, #ui-city-panel { position: absolute; bottom: 20px; left: 20px; background: rgba(46, 26, 12, 0.9); border: 2px solid var(--gold-accent); padding: 15px; border-radius: 6px; min-width: 180px; z-index: 10; }
+#ui-city-panel { bottom: auto; top: 70px; }
+#ui-actions h4, #ui-city-panel h4 { color: var(--gold-accent); margin-bottom: 5px; font-size: 1.1rem; letter-spacing: 1px; }
+
+.build-queue { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.build-btn { padding: 8px; font-size: 0.85rem; }
+
+#ui-inspector { position: absolute; bottom: 20px; right: 20px; background: rgba(46, 26, 12, 0.9); border: 2px solid var(--gold-accent); padding: 15px; border-radius: 6px; min-width: 200px; z-index: 10; pointer-events: none; }
+#ui-inspector h4 { color: var(--gold-accent); margin-bottom: 5px; }
+.hidden { display: none !important; }
+/* Add this anywhere in your style.css */
+.ui-icon {
+    width: 1.2rem;
+    height: 1.2rem;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.flex-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}

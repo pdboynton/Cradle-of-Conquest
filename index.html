@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kingdoms of Kemet</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- Top Status Bar (Resource Dashboard) -->
+        <div id="ui-top-bar" class="hidden">
+            <div class="resource-display">
+                <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 2 Q16 8 12 16 Q8 8 12 2" fill="#D4AF37"/><path d="M12 16 L12 22" stroke="#D4AF37" stroke-width="2"/></svg>
+                <span id="res-food">0</span>
+            </div>
+            <div class="resource-display">
+                <svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="6" rx="2" fill="#8B4513"/><line x1="6" y1="13" x2="18" y2="13" stroke="#5C3A21" stroke-width="2"/></svg>
+                <span id="res-wood">0</span>
+            </div>
+            <div class="resource-display">
+                <svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#D4AF37" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="#D4AF37"/></svg>
+                <span id="res-gold">0</span>
+            </div>
+            <div class="resource-display">
+                <svg class="ui-icon" viewBox="0 0 24 24"><path d="M6 8h12l-2 12H8z" fill="#A0522D"/><path d="M9 2h6v6H9z" fill="#8B4513"/></svg>
+                <span id="res-culture">0</span>
+            </div>
+            <div class="turn-indicator">Turn: <span id="current-turn">1</span></div>
+            <button id="btn-tech-tree" class="kemet-button" style="padding: 5px 15px; font-size: 0.9rem;">Research</button>
+            <button id="btn-end-turn" class="kemet-button">End Turn</button>
+        </div>
+
+        <!-- Start Screen / Kingdom Selection Menu -->
+        <div id="start-menu" class="overlay-screen">
+            <div class="menu-content">
+                <h1 class="game-title">KINGDOMS OF KEMET</h1>
+                <p class="game-subtitle">Select your civilization to forge an empire across the continent</p>
+                
+                <div class="kingdom-grid">
+                    <div class="kingdom-card selected" data-kingdom="kemet">
+                        <h3>Kemet</h3>
+                        <p class="bonus">River Engineering & Agriculture</p>
+                    </div>
+                    <div class="kingdom-card" data-kingdom="mali">
+                        <h3>Mali</h3>
+                        <p class="bonus">Gold Economy & Mansa Trade</p>
+                    </div>
+                    <div class="kingdom-card" data-kingdom="aksum">
+                        <h3>Aksum</h3>
+                        <p class="bonus">Naval Commerce & Architecture</p>
+                    </div>
+                    <div class="kingdom-card" data-kingdom="congo">
+                        <h3>Congo</h3>
+                        <p class="bonus">Rainforest Mastery & Culture</p>
+                    </div>
+                </div>
+
+                <button id="btn-start-game" class="kemet-button primary">Initialize World</button>
+            </div>
+        </div>
+
+        <!-- Tech Tree Modal -->
+        <div id="ui-tech-tree" class="overlay-screen hidden">
+            <div class="menu-content" style="max-width: 500px;">
+                <h2 class="game-title">Technology</h2>
+                <p style="color: var(--sand-light); margin-bottom: 15px; display:flex; align-items:center; justify-content:center; gap:5px;">
+                    Available Culture: <span id="tech-culture-display">0</span>
+                    <svg class="ui-icon" viewBox="0 0 24 24"><path d="M6 8h12l-2 12H8z" fill="#A0522D"/><path d="M9 2h6v6H9z" fill="#8B4513"/></svg>
+                </p>
+                <div class="tech-grid">
+                    <button class="kemet-button tech-btn flex-btn" data-tech="agriculture" data-cost="15">Agriculture (15 <svg class="ui-icon" viewBox="0 0 24 24"><path d="M6 8h12l-2 12H8z" fill="#A0522D"/><path d="M9 2h6v6H9z" fill="#8B4513"/></svg>)</button>
+                    <button class="kemet-button tech-btn flex-btn" data-tech="bronzeWorking" data-cost="30">Bronze Working (30 <svg class="ui-icon" viewBox="0 0 24 24"><path d="M6 8h12l-2 12H8z" fill="#A0522D"/><path d="M9 2h6v6H9z" fill="#8B4513"/></svg>)</button>
+                </div>
+                <button id="btn-close-tech" class="kemet-button" style="margin-top: 20px; width: 100%;">Close Archives</button>
+            </div>
+        </div>
+
+        <!-- Contextual City Management Panel -->
+        <div id="ui-city-panel" class="hidden">
+            <h4 id="city-name">City</h4>
+            <p>Population: <span id="city-pop">1</span></p>
+            <p>HP: <span id="city-hp" style="color: #44ff44;">50</span> / <span id="city-max-hp">50</span></p>
+            <div id="city-buildings"></div>
+            <button id="btn-build-walls" class="kemet-button" style="margin-top:10px;">Build Walls (20 Wood, 10 Gold)</button>
+            <hr style="border: 1px solid #5C3A21; margin: 8px 0;">
+            <p style="font-size: 0.85rem; color: #D4AF37;">Production Queue</p>
+            <div class="build-queue">
+                <button class="kemet-button build-btn flex-btn" data-build="granary">Granary (20 <svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="6" rx="2" fill="#8B4513"/><line x1="6" y1="13" x2="18" y2="13" stroke="#5C3A21" stroke-width="2"/></svg>)</button>
+                <button class="kemet-button build-btn flex-btn" data-build="market">Market (20 <svg class="ui-icon" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="6" rx="2" fill="#8B4513"/><line x1="6" y1="13" x2="18" y2="13" stroke="#5C3A21" stroke-width="2"/></svg>)</button>
+                <button class="kemet-button build-btn flex-btn" data-build="warrior">Warrior (10 <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 2 Q16 8 12 16 Q8 8 12 2" fill="#D4AF37"/><path d="M12 16 L12 22" stroke="#D4AF37" stroke-width="2"/></svg> 10 <svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#D4AF37" stroke-width="4"/><circle cx="12" cy="12" r="3" fill="#D4AF37"/></svg>)</button>
+            </div>
+            <button id="btn-close-city" class="kemet-button" style="margin-top: 10px; width: 100%; background: #5C3A21;">Close</button>
+        </div>
+
+        <!-- Contextual Unit Action Panel -->
+        <div id="ui-actions" class="hidden">
+            <h4 id="action-unit-name">Unit</h4>
+            <p>HP: <span id="action-hp" style="color: #ff4444;">10</span> / <span id="action-max-hp">10</span></p>
+            <p>Moves: <span id="action-moves">0</span> / <span id="action-max-moves">0</span></p>
+            <button id="btn-action-settle" class="kemet-button hidden" style="margin-top:10px;">Found City</button>
+        </div>
+
+        <!-- Contextual Tile Inspection Panel -->
+        <div id="ui-inspector" class="hidden">
+            <h4 id="inspect-biome">Biome: -</h4>
+            <p style="margin-bottom: 5px; font-size: 0.85rem; color:#A0522D">Coords: <span id="inspect-coords">0, 0</span></p>
+            <div id="inspect-yields"></div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
